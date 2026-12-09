@@ -26,10 +26,6 @@
 
 改了程式，推到 GitHub 的 `master` 會自動重新發布（`.github/workflows/pages.yml`）。
 
-### 原生 App（選用，有推播通知）
-
-同一份程式也能用 Expo Go 開成原生 App，到期前會推播通知：iPhone 安裝 Expo Go，在這個資料夾執行 `npx expo start`，用相機掃 QR Code。
-
 ## 費用
 
 每次辨識約 NT$0.5–1（Claude Opus 5.5）。實際數字以 `npm run eval` 量到的為準。
@@ -46,18 +42,25 @@
 
 ## 開發
 
+Vite + React + shadcn/ui，資料存在瀏覽器的 localStorage。
+
 ```bash
-npm test
+npm install
 ```
 
 ```bash
-npm run typecheck
+npm run dev
 ```
 
+```bash
+npm run build && npm run lint && npm test
+```
+
+- `src/pages/`：畫面（清單、拍照、新增、編輯、設定）
+- `src/components/ui/`：shadcn/ui 元件（用 `npx shadcn@latest add` 加）
 - `src/lib/dates.ts`：日期解析、民國年、製造日換算
 - `src/lib/recognize.ts`：送照片給 Claude、把結果轉成到期日
 - `src/lib/produce.ts`：生鮮保存天數表
-- `src/lib/reminders.ts`：推播提醒排程（原生 App）
 - `src/lib/calendar.ts`：加到行事曆（.ics）
-- `src/app/`：畫面（清單、拍照、編輯、設定）
+- `src/hooks/use-camera.ts`：後鏡頭即時畫面
 - `docs/product-concept.md`：產品構想

@@ -80,7 +80,7 @@ export function parseDateInput(input: string, today: ISODate): ISODate | null {
   const s = input.trim().replace(/[年月]/g, '/').replace(/[日號号]/g, '').replace(/\s+/g, '');
   if (!s) return null;
 
-  const parts = s.split(/[\/\-.]/).filter(Boolean);
+  const parts = s.split(/[/\-.]/).filter(Boolean);
   let y: number | null = null;
   let m: number;
   let d: number;

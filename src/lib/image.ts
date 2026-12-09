@@ -1,15 +1,33 @@
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import type { ImageInput } from './recognize';
+import type { ImageInput } from './recognize'
 
-/**
- * 縮到長邊約 1600px 再上傳：日期小字還讀得清楚，又能把上傳時間和費用壓低。
- * （模型本身也會把大圖縮到這個尺寸附近，傳更大只是浪費流量。）
- */
-export async function prepareImage(uri: string, width: number, height: number): Promise<ImageInput> {
-  const landscape = width > height;
-  const context = ImageManipulator.manipulate(uri, landscape ? { maxWidth: 1600 } : { maxHeight: 1600 });
-  const rendered = await context.renderAsync();
-  const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.85, base64: true });
-  if (!saved.base64) throw new Error('no base64');
-  return { base64: saved.base64, mediaType: 'image/jpeg' };
+/** 長邊 1600px：日期小字還讀得清楚，上傳時間和費用又壓得低（模型也會把大圖縮到這附近）。 */
+const MAX_SIDE = 1600
+
+export interface Photo {
+  input: ImageInput
+  /** 縮圖預覽用的 data URL */
+  preview: string
+}
+
+function encode(source: CanvasImageSource, width: number, height: number): Photo {
+  const scale = Math.min(1, MAX_SIDE / Math.max(width, height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(width * scale)
+  canvas.height = Math.round(height * scale)
+  canvas.getContext('2d')!.drawImage(source, 0, 0, canvas.width, canvas.height)
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
+  return { input: { base64: dataUrl.split(',')[1], mediaType: 'image/jpeg' }, preview: dataUrl }
+}
+
+export function photoFromVideo(video: HTMLVideoElement): Photo {
+  return encode(video, video.videoWidth, video.videoHeight)
+}
+
+export async function photoFromFile(file: File): Promise<Photo> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  try {
+    return encode(bitmap, bitmap.width, bitmap.height)
+  } finally {
+    bitmap.close()
+  }
 }
