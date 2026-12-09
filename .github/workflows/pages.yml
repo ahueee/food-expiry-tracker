@@ -27,7 +27,7 @@ jobs:
       - run: npm test
       - run: npm run build
       # 單頁應用：任何路徑都回 index.html
-      - run: cp dist/index.html dist/404.html
+      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
