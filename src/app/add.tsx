@@ -1,9 +1,10 @@
+import { ItemForm, type FormValue } from '@/components/ItemForm';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { useStore } from '@/lib/store';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
-import { ItemForm, type FormValue } from '../components/ItemForm';
-import { useStore } from '../lib/store';
-import { C } from '../theme';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 export default function AddItem() {
   const { add } = useStore();
@@ -17,20 +18,13 @@ export default function AddItem() {
   };
 
   return (
-    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerClassName="gap-8 p-5" keyboardShouldPersistTaps="handled">
         <ItemForm value={value} onChange={setValue} autoFocusName />
-        <Pressable style={[s.save, !valid && { opacity: 0.4 }]} onPress={save} disabled={!valid}>
-          <Text style={s.saveText}>加入</Text>
-        </Pressable>
+        <Button size="lg" className="h-12" onPress={save} disabled={!valid}>
+          <Text className="text-base">加入</Text>
+        </Button>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
-
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-  body: { padding: 20, gap: 24 },
-  save: { backgroundColor: C.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
-  saveText: { color: C.primaryText, fontSize: 17, fontWeight: '700' },
-});

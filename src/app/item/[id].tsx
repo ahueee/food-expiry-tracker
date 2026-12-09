@@ -1,23 +1,34 @@
-import { Ionicons } from '@expo/vector-icons';
+import { ItemForm, type FormValue } from '@/components/ItemForm';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
+import { openInCalendar } from '@/lib/calendar';
+import { useStore } from '@/lib/store';
+import type { RemovalReason } from '@/lib/types';
 import { router, useLocalSearchParams } from 'expo-router';
+import { CalendarPlus } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ItemForm, type FormValue } from '../../components/ItemForm';
-import { openInCalendar } from '../../lib/calendar';
-import { useStore } from '../../lib/store';
-import type { RemovalReason } from '../../lib/types';
-import { C } from '../../theme';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function EditItem() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { items, update, remove } = useStore();
+  const insets = useSafeAreaInsets();
   const item = items.find((it) => it.id === id);
   const [value, setValue] = useState<FormValue | null>(
     item ? { name: item.name, expiry: item.expiry, location: item.location } : null,
   );
 
   if (!item || !value) {
-    return <View style={s.screen} />;
+    return (
+      <View className="flex-1 items-center justify-center gap-4 bg-background">
+        <Text variant="muted">找不到這樣食材</Text>
+        <Button variant="outline" onPress={() => router.replace('/')}>
+          <Text>回清單</Text>
+        </Button>
+      </View>
+    );
   }
 
   const dirty = value.name !== item.name || value.expiry !== item.expiry || value.location !== item.location;
@@ -40,48 +51,34 @@ export default function EditItem() {
   };
 
   return (
-    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerClassName="gap-8 p-5" keyboardShouldPersistTaps="handled">
         <ItemForm
           value={value}
           onChange={setValue}
           dateNote={item.dateSource === 'estimated' ? '推估' : item.dateSource === 'printed' ? '包裝上的日期' : null}
         />
-        {dirty && (
-          <Pressable style={[s.save, !valid && { opacity: 0.4 }]} onPress={save} disabled={!valid}>
-            <Text style={s.saveText}>儲存</Text>
-          </Pressable>
-        )}
-        {Platform.OS === 'web' && !dirty && (
-          <Pressable style={s.calendar} onPress={() => openInCalendar(item)}>
-            <Ionicons name="calendar-outline" size={20} color={C.primary} />
-            <Text style={s.calendarText}>加到行事曆</Text>
-          </Pressable>
+        {dirty ? (
+          <Button size="lg" className="h-12" onPress={save} disabled={!valid}>
+            <Text className="text-base">儲存</Text>
+          </Button>
+        ) : (
+          Platform.OS === 'web' && (
+            <Button variant="outline" size="lg" className="h-12" onPress={() => openInCalendar(item)}>
+              <Icon as={CalendarPlus} size={18} />
+              <Text className="text-base">加到行事曆</Text>
+            </Button>
+          )
         )}
       </ScrollView>
-      <View style={s.footer}>
-        <Pressable style={[s.btn, s.eaten]} onPress={() => finish('eaten')}>
-          <Text style={s.eatenText}>吃完了</Text>
-        </Pressable>
-        <Pressable style={[s.btn, s.discard]} onPress={() => finish('discarded')}>
-          <Text style={s.discardText}>丟掉了</Text>
-        </Pressable>
+      <View className="flex-row gap-2 border-t border-border px-5 pt-3" style={{ paddingBottom: Math.max(insets.bottom, 12) + 8 }}>
+        <Button variant="secondary" size="lg" className="h-12 flex-1" onPress={() => finish('eaten')}>
+          <Text className="text-base">吃完了</Text>
+        </Button>
+        <Button variant="outline" size="lg" className="h-12 flex-1 border-destructive/40" onPress={() => finish('discarded')}>
+          <Text className="text-base text-destructive">丟掉了</Text>
+        </Button>
       </View>
     </KeyboardAvoidingView>
   );
 }
-
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-  body: { padding: 20, gap: 24 },
-  save: { backgroundColor: C.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
-  saveText: { color: C.primaryText, fontSize: 17, fontWeight: '700' },
-  calendar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, paddingVertical: 14, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
-  calendarText: { color: C.primary, fontSize: 16, fontWeight: '600' },
-  footer: { flexDirection: 'row', gap: 10, padding: 20, paddingBottom: 36 },
-  btn: { flex: 1, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
-  eaten: { backgroundColor: '#E3F1E9' },
-  eatenText: { color: C.primary, fontSize: 17, fontWeight: '700' },
-  discard: { backgroundColor: '#F7E4E2' },
-  discardText: { color: '#B42318', fontSize: 17, fontWeight: '700' },
-});

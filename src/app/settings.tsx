@@ -1,9 +1,12 @@
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
+import { daysBetween, todayISO } from '@/lib/dates';
+import { ensurePermission, sendTestNotification } from '@/lib/notifications';
+import { useStore } from '@/lib/store';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { daysBetween, todayISO } from '../lib/dates';
-import { ensurePermission, sendTestNotification } from '../lib/notifications';
-import { useStore } from '../lib/store';
-import { C } from '../theme';
+import { Platform, ScrollView } from 'react-native';
 
 export default function Settings() {
   const { apiKey, setApiKey, items } = useStore();
@@ -12,7 +15,7 @@ export default function Settings() {
   const [notifyMsg, setNotifyMsg] = useState<string | null>(null);
 
   const save = async () => {
-    await setApiKey(draft);
+    await setApiKey(draft.trim());
     setSaved(true);
   };
 
@@ -29,50 +32,45 @@ export default function Settings() {
   };
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
-      <View style={s.section}>
-        <Text style={s.label}>Claude API 金鑰</Text>
-        <TextInput
-          style={s.input}
-          value={draft}
-          onChangeText={(t) => { setDraft(t); setSaved(false); }}
-          placeholder="sk-ant-…"
-          placeholderTextColor="#B5B2AA"
-          autoCapitalize="none"
-          autoCorrect={false}
-          secureTextEntry
-        />
-        <Pressable style={[s.btn, draft === apiKey && { opacity: 0.4 }]} disabled={draft === apiKey} onPress={save}>
-          <Text style={s.btnText}>{saved ? '已儲存' : '儲存'}</Text>
-        </Pressable>
-      </View>
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 p-4" keyboardShouldPersistTaps="handled">
+      <Card>
+        <CardHeader>
+          <CardTitle nativeID="api-key">Claude API 金鑰</CardTitle>
+          <CardDescription>拍照辨識用，只存在這支手機</CardDescription>
+        </CardHeader>
+        <CardContent className="gap-3">
+          <Input
+            aria-labelledby="api-key"
+            className="h-11 text-base"
+            value={draft}
+            onChangeText={(t) => { setDraft(t); setSaved(false); }}
+            placeholder="sk-ant-…"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="off"
+            spellCheck={false}
+            secureTextEntry
+          />
+          <Button className="h-11" disabled={draft.trim() === apiKey} onPress={save}>
+            <Text>{saved ? '已儲存' : '儲存'}</Text>
+          </Button>
+        </CardContent>
+      </Card>
 
       {Platform.OS !== 'web' && (
-        <View style={s.section}>
-          <Text style={s.label}>到期提醒</Text>
-          <Text style={s.desc}>到期前 3 天、當天 17:00；長期存放品另在 1 個月前提醒</Text>
-          <Pressable style={s.btnLight} onPress={test}>
-            <Text style={s.btnLightText}>傳一則測試通知</Text>
-          </Pressable>
-          {notifyMsg && <Text style={s.desc}>{notifyMsg}</Text>}
-        </View>
+        <Card>
+          <CardHeader>
+            <CardTitle>到期提醒</CardTitle>
+            <CardDescription>到期前 3 天、當天 17:00；長期存放品另在 1 個月前提醒</CardDescription>
+          </CardHeader>
+          <CardContent className="gap-3">
+            <Button variant="outline" className="h-11" onPress={test}>
+              <Text>傳一則測試通知</Text>
+            </Button>
+            {notifyMsg && <Text variant="muted" role="status">{notifyMsg}</Text>}
+          </CardContent>
+        </Card>
       )}
     </ScrollView>
   );
 }
-
-const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-  body: { padding: 20, gap: 28 },
-  section: { gap: 10 },
-  label: { fontSize: 13, color: C.sub, fontWeight: '600' },
-  desc: { fontSize: 14, color: C.sub },
-  input: {
-    backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 12,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: C.text,
-  },
-  btn: { backgroundColor: C.primary, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
-  btnText: { color: C.primaryText, fontSize: 16, fontWeight: '700' },
-  btnLight: { backgroundColor: C.card, borderRadius: 12, paddingVertical: 13, alignItems: 'center', borderWidth: 1, borderColor: C.line },
-  btnLightText: { color: C.primary, fontSize: 16, fontWeight: '600' },
-});

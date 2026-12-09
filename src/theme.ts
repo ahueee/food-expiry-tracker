@@ -1,19 +1,10 @@
-import type { Urgency } from './lib/dates';
-
+// 與 global.css 的 shadcn neutral 變數一致，給無法用 className 的地方（導覽列、相機覆蓋層）
 export const C = {
-  bg: '#F6F5F2',
-  card: '#FFFFFF',
-  text: '#1C1C1A',
-  sub: '#77756F',
-  line: '#E7E5E0',
-  primary: '#2F6B4F',
-  primaryText: '#FFFFFF',
-  chip: '#ECEAE5',
-};
-
-export const URGENCY_COLOR: Record<Urgency, string> = {
-  expired: '#B42318',
-  urgent: '#E5484D',
-  soon: '#E08A00',
-  ok: '#2F9E5B',
+  background: '#FFFFFF',
+  foreground: '#0A0A0A',
+  muted: '#F5F5F5',
+  mutedForeground: '#737373',
+  border: '#E5E5E5',
+  primary: '#171717',
+  primaryForeground: '#FAFAFA',
 };

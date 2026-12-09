@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="食材效期" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#F6F5F2" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="apple-touch-icon" href="/food-expiry-tracker/apple-touch-icon.png" />
     <link rel="manifest" href="/food-expiry-tracker/manifest.json" />
     <title>%WEB_TITLE%</title>
@@ -22,10 +22,20 @@
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
         overflow: hidden;
-        background: #F6F5F2;
+        background: #FFFFFF;
+        -webkit-tap-highlight-color: transparent;
         overscroll-behavior: none;
       }
       /* These styles make the root element full-height */
+      a, button, [role="button"], [role="link"], input, textarea {
+        touch-action: manipulation;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
       #root {
         display: flex;
         height: 100%;
