@@ -1,6 +1,7 @@
-import { CameraIcon, CheckIcon, PenLineIcon, RefrigeratorIcon, SettingsIcon, TriangleAlertIcon } from 'lucide-react'
+import { CameraIcon, CheckIcon, ListIcon, PenLineIcon, RefrigeratorIcon, SettingsIcon, TriangleAlertIcon } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { DaysLeft } from '@/components/days-left'
+import { FridgeView } from '@/components/fridge-view'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -13,15 +14,19 @@ import { LOCATION_LABEL, type FoodItem, type Location } from '@/lib/types'
 
 type Filter = 'all' | Location
 const FILTERS: [Filter, string][] = [['all', '全部'], ['fridge', '冷藏'], ['freezer', '冷凍'], ['pantry', '常溫']]
+// 冰箱模式一次看一個存放位置，沒有「全部」
+const PLACES = FILTERS.filter(([key]) => key !== 'all') as [Location, string][]
 
 export function HomePage() {
-  const { items, remove, restore } = useStore()
+  const { items, remove, restore, view, setView } = useStore()
+  const fridgeMode = view === 'fridge'
   const [params, setParams] = useSearchParams()
   const today = todayISO()
 
   const at = params.get('at')
   const filter: Filter = FILTERS.some(([key]) => key === at) ? (at as Filter) : 'all'
   const setFilter = (f: Filter) => setParams(f === 'all' ? {} : { at: f }, { replace: true })
+  const place: Location = filter === 'all' ? 'fridge' : filter
 
   const sorted = [...items].sort((a, b) => a.expiry.localeCompare(b.expiry) || a.name.localeCompare(b.name))
   const list = sorted.filter((it) => filter === 'all' || it.location === filter)
@@ -36,11 +41,21 @@ export function HomePage() {
           <h1 className="text-3xl font-semibold tracking-tight">冰箱</h1>
           {items.length > 0 && <p className="text-sm text-muted-foreground tabular-nums">{items.length} 樣</p>}
         </div>
-        <Button variant="ghost" size="icon" asChild>
-          <Link to="/settings" aria-label="設定">
-            <SettingsIcon />
-          </Link>
-        </Button>
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setView(fridgeMode ? 'list' : 'fridge')}
+            aria-label={fridgeMode ? '改用清單顯示' : '改用冰箱顯示'}
+          >
+            {fridgeMode ? <ListIcon /> : <RefrigeratorIcon />}
+          </Button>
+          <Button variant="ghost" size="icon" asChild>
+            <Link to="/settings" aria-label="設定">
+              <SettingsIcon />
+            </Link>
+          </Button>
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col gap-3 px-4 pb-[calc(env(safe-area-inset-bottom)+6rem)]">
@@ -67,19 +82,26 @@ export function HomePage() {
             <ToggleGroup
               type="single"
               variant="outline"
-              value={filter}
+              value={fridgeMode ? place : filter}
               onValueChange={(f) => f && setFilter(f as Filter)}
               aria-label="存放位置"
               className="w-full"
             >
-              {FILTERS.map(([key, label]) => (
+              {(fridgeMode ? PLACES : FILTERS).map(([key, label]) => (
                 <ToggleGroupItem key={key} value={key} className="flex-1">
                   {label}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
 
-            {list.length === 0 ? (
+            {fridgeMode ? (
+              <FridgeView
+                key={place}
+                items={sorted.filter((it) => it.location === place)}
+                location={place}
+                today={today}
+              />
+            ) : list.length === 0 ? (
               <Empty>
                 <EmptyHeader>
                   <EmptyTitle>{LOCATION_LABEL[filter as Location]}沒有東西</EmptyTitle>

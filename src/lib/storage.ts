@@ -3,6 +3,7 @@ import type { FoodItem, RemovedItem } from './types'
 const ITEMS = 'items.v1'
 const REMOVED = 'removed.v1'
 const API_KEY = 'anthropic_api_key'
+const VIEW = 'view.v1'
 
 function readJSON<T>(key: string, fallback: T): T {
   try {
@@ -24,3 +25,7 @@ export function saveApiKey(key: string) {
   if (key) localStorage.setItem(API_KEY, key)
   else localStorage.removeItem(API_KEY)
 }
+
+export type HomeView = 'list' | 'fridge'
+export const loadView = (): HomeView => (localStorage.getItem(VIEW) === 'fridge' ? 'fridge' : 'list')
+export const saveView = (view: HomeView) => localStorage.setItem(VIEW, view)

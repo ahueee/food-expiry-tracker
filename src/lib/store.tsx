@@ -1,12 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { todayISO } from './dates'
-import { loadApiKey, loadItems, loadRemoved, saveApiKey, saveItems, saveRemoved } from './storage'
+import {
+  loadApiKey,
+  loadItems,
+  loadRemoved,
+  loadView,
+  saveApiKey,
+  saveItems,
+  saveRemoved,
+  saveView,
+  type HomeView,
+} from './storage'
 import type { FoodItem, RemovalReason, RemovedItem } from './types'
 
 interface Store {
   items: FoodItem[]
   apiKey: string
   setApiKey: (key: string) => void
+  /** 首頁顯示：清單或冰箱 */
+  view: HomeView
+  setView: (view: HomeView) => void
   add: (item: Omit<FoodItem, 'id' | 'addedAt'>) => FoodItem
   update: (id: string, patch: Partial<Omit<FoodItem, 'id'>>) => void
   /** 移除並回傳紀錄，交給 restore 復原 */
@@ -22,6 +35,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState(loadItems)
   const [removed, setRemoved] = useState(loadRemoved)
   const [apiKey, setKey] = useState(loadApiKey)
+  const [view, setViewState] = useState(loadView)
 
   useEffect(() => saveItems(items), [items])
   useEffect(() => saveRemoved(removed), [removed])
@@ -60,9 +74,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setKey(v)
   }, [])
 
+  const setView = useCallback((v: HomeView) => {
+    saveView(v)
+    setViewState(v)
+  }, [])
+
   const value = useMemo(
-    () => ({ items, apiKey, setApiKey, add, update, remove, restore }),
-    [items, apiKey, setApiKey, add, update, remove, restore],
+    () => ({ items, apiKey, setApiKey, view, setView, add, update, remove, restore }),
+    [items, apiKey, setApiKey, view, setView, add, update, remove, restore],
   )
   return <StoreContext value={value}>{children}</StoreContext>
 }

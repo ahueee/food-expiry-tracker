@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import type { HomeView } from '@/lib/storage'
 import { useStore } from '@/lib/store'
 
 export function SettingsPage() {
-  const { apiKey, setApiKey } = useStore()
+  const { apiKey, setApiKey, view, setView } = useStore()
   const [draft, setDraft] = useState(apiKey)
   const unchanged = draft.trim() === apiKey
 
@@ -19,7 +21,29 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="設定" />
-      <main className="p-4">
+      <main className="flex flex-col gap-4 p-4">
+        <Card>
+          <CardHeader>
+            <CardTitle id="view-title">首頁顯示</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={view}
+              onValueChange={(v) => v && setView(v as HomeView)}
+              aria-labelledby="view-title"
+              className="w-full"
+            >
+              <ToggleGroupItem value="list" className="flex-1">
+                清單
+              </ToggleGroupItem>
+              <ToggleGroupItem value="fridge" className="flex-1">
+                冰箱
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </CardContent>
+        </Card>
         <form onSubmit={save}>
           <Card>
             <CardHeader>
